@@ -54,10 +54,80 @@ const FEATURE_BOXES = [
   },
 ];
 
+interface HeroSlide {
+  id: number;
+  image: string;
+  imageAlt: string;
+  heading: string;
+  description: string;
+  primaryCta:
+    | { label: string; type: 'link'; to: string }
+    | { label: string; type: 'quote' };
+  secondaryCta?: { label: string; to: string };
+}
+
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    id: 1,
+    image: '/eman-assets/hero-bg.jpg',
+    imageAlt: 'EMAN Engineering civil and industrial construction site',
+    heading: 'Strong Hand',
+    description: 'Your Trusted Partner in Engineering Excellence',
+    primaryCta: { label: 'View Our Projects', type: 'link', to: '/portfolio' },
+    secondaryCta: { label: 'Contact Us', to: '/contact' },
+  },
+  {
+    id: 2,
+    image: '/eman-assets/banner-engineers.jpg',
+    imageAlt: 'Certified EMAN engineers inspecting infrastructure operations',
+    heading: 'Building Dreams with Precision and Excellence',
+    description:
+      'Our team of certified professionals, advanced tools, and strict safety policies make us a reliable partner in infrastructure development across Nigeria.',
+    primaryCta: { label: 'Request a Quote', type: 'quote' },
+  },
+  {
+    id: 3,
+    image: '/eman-assets/why-bg.jpg',
+    imageAlt: 'Industrial engineering and procurement facility',
+    heading: 'Engineering Excellence. Delivering Quality.',
+    description:
+      'Providing reliable engineering, procurement and construction solutions.',
+    primaryCta: { label: 'Explore Our Services', type: 'link', to: '/services' },
+  },
+  {
+    id: 4,
+    image: '/eman-assets/service-mechanical.jpg',
+    imageAlt: 'Oil and gas piping and mechanical engineering operations',
+    heading: 'Your Trusted Partner in Engineering Solutions',
+    description:
+      'Combining expertise, innovation and quality to deliver dependable engineering solutions.',
+    primaryCta: { label: 'Get in Touch', type: 'link', to: '/contact' },
+  },
+];
+
 export const HomePage: React.FC<HomePageProps> = ({ onOpenQuote }) => {
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const touchStartXRef = React.useRef<number | null>(null);
+  const resumeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestPhotos = PROJECT_GALLERY.slice(0, 12);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || heroPaused) return;
+    const timer = setInterval(() => {
+      setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [heroPaused]);
+
+  useEffect(() => {
+    return () => {
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -66,48 +136,186 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenQuote }) => {
     return () => clearInterval(timer);
   }, []);
 
+  const handleManualSlide = (nextIndex: number) => {
+    setHeroIdx((nextIndex + HERO_SLIDES.length) % HERO_SLIDES.length);
+    setHeroPaused(true);
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      setHeroPaused(false);
+    }, 8000);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+    setHeroPaused(true);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const delta = touchStartXRef.current - endX;
+    touchStartXRef.current = null;
+    if (Math.abs(delta) >= 45) {
+      handleManualSlide(delta > 0 ? heroIdx + 1 : heroIdx - 1);
+    } else {
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = setTimeout(() => setHeroPaused(false), 6000);
+    }
+  };
+
+  const activeSlide = HERO_SLIDES[heroIdx];
   const currentTestimonial = TESTIMONIALS[testimonialIdx];
 
   return (
     <div>
-      {/* 1. HERO SECTION */}
+      {/* 1. AUTOMATIC HERO IMAGE SLIDESHOW */}
       <section
-        className="relative bg-cover bg-top bg-no-repeat text-white pt-28 pb-44 sm:pt-36 sm:pb-56 lg:pt-44 lg:pb-64"
-        style={{ backgroundImage: "url('/eman-assets/hero-bg.jpg')" }}
+        aria-roledescription="carousel"
+        aria-label="EMAN Engineering Highlights"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative overflow-hidden bg-[#021343] text-white min-h-[540px] sm:min-h-[620px] lg:min-h-[680px] flex items-center pt-16 pb-48 sm:pt-20 sm:pb-56 lg:pt-24 lg:pb-60 select-none"
       >
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-[#021343]/70 via-black/55 to-black/65"
-          aria-hidden="true"
-        />
-        <div className="relative z-10 max-w-[1140px] mx-auto px-4 text-center">
+        {/* Crossfading Background Slides */}
+        {HERO_SLIDES.map((slide, idx) => (
+          <div
+            key={slide.id}
+            aria-hidden={idx !== heroIdx}
+            className={`absolute inset-0 transition-all duration-1000 ease-out ${
+              idx === heroIdx ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
+            }`}
+          >
+            <img
+              src={slide.image}
+              alt={slide.imageAlt}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover object-center"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-b from-[#021343]/75 via-black/55 to-black/70"
+              aria-hidden="true"
+            />
+          </div>
+        ))}
+
+        {/* Previous / Next Navigation Arrows */}
+        <button
+          type="button"
+          onClick={() => handleManualSlide(heroIdx - 1)}
+          aria-label="Previous slide"
+          className="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-[#FF6700] border border-white/25 text-white items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6700]"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        <button
+          type="button"
+          onClick={() => handleManualSlide(heroIdx + 1)}
+          aria-label="Next slide"
+          className="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-[#FF6700] border border-white/25 text-white items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6700]"
+        >
+          <ChevronRight className="w-6 h-6" />
+        </button>
+
+        {/* Active Slide Text & CTAs */}
+        <div className="relative z-10 max-w-[1140px] mx-auto px-4 sm:px-14 w-full text-center">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            key={activeSlide.id}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-3xl mx-auto space-y-5"
           >
-            <p className="font-['Montserrat',sans-serif] text-sm sm:text-base font-bold uppercase tracking-[0.2em] text-[#FF6700]">
-              # Strong Hand
-            </p>
-            <h1 className="font-['Montserrat',sans-serif] text-3xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.15] text-white">
-              Your Trusted Partner in Engineering Excellence
-            </h1>
+            {activeSlide.id === 1 && (
+              <p className="font-['Montserrat',sans-serif] text-sm sm:text-base font-bold uppercase tracking-[0.2em] text-[#FF6700]">
+                # {activeSlide.heading}
+              </p>
+            )}
+
+            {activeSlide.id === 1 ? (
+              <h1 className="font-['Montserrat',sans-serif] text-3xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.15] text-white">
+                {activeSlide.description}
+              </h1>
+            ) : (
+              <>
+                <h1 className="font-['Montserrat',sans-serif] text-3xl sm:text-5xl lg:text-[50px] font-extrabold leading-[1.15] text-white">
+                  {activeSlide.heading}
+                </h1>
+                <p className="text-base sm:text-lg lg:text-xl text-white/90 leading-relaxed max-w-2xl mx-auto">
+                  {activeSlide.description}
+                </p>
+              </>
+            )}
+
             <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
-              <Link
-                to="/portfolio"
-                className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full border-2 border-white text-white font-['Montserrat',sans-serif] text-[13px] sm:text-[14px] font-semibold uppercase tracking-wider hover:bg-[#FF6700] hover:border-[#FF6700] transition-colors"
-              >
-                <span>View Our Projects</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#FF6700] border-2 border-[#FF6700] text-white font-['Montserrat',sans-serif] text-[13px] sm:text-[14px] font-semibold uppercase tracking-wider hover:bg-[#54046A] hover:border-[#54046A] transition-colors"
-              >
-                <span>Contact Us</span>
-              </Link>
+              {activeSlide.primaryCta.type === 'link' ? (
+                <Link
+                  to={activeSlide.primaryCta.to}
+                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full border-2 border-white text-white font-['Montserrat',sans-serif] text-[13px] sm:text-[14px] font-semibold uppercase tracking-wider hover:bg-[#FF6700] hover:border-[#FF6700] transition-colors"
+                >
+                  <span>{activeSlide.primaryCta.label}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenQuote()}
+                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#FF6700] border-2 border-[#FF6700] text-white font-['Montserrat',sans-serif] text-[13px] sm:text-[14px] font-semibold uppercase tracking-wider hover:bg-[#54046A] hover:border-[#54046A] transition-colors"
+                >
+                  <span>{activeSlide.primaryCta.label}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
+
+              {activeSlide.secondaryCta && (
+                <Link
+                  to={activeSlide.secondaryCta.to}
+                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#FF6700] border-2 border-[#FF6700] text-white font-['Montserrat',sans-serif] text-[13px] sm:text-[14px] font-semibold uppercase tracking-wider hover:bg-[#54046A] hover:border-[#54046A] transition-colors"
+                >
+                  <span>{activeSlide.secondaryCta.label}</span>
+                </Link>
+              )}
             </div>
           </motion.div>
+        </div>
+
+        {/* Bottom Navigation Dots & Mobile Arrow Controls (positioned clearly above the overlapping feature cards) */}
+        <div className="absolute bottom-32 sm:bottom-36 lg:bottom-44 left-0 right-0 z-20 flex items-center justify-center gap-4 px-4">
+          <button
+            type="button"
+            onClick={() => handleManualSlide(heroIdx - 1)}
+            aria-label="Previous slide"
+            className="sm:hidden w-9 h-9 rounded-full bg-black/45 border border-white/30 text-white flex items-center justify-center"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <div className="flex items-center gap-2.5 bg-black/30 backdrop-blur-xs px-3.5 py-2 rounded-full">
+            {HERO_SLIDES.map((slide, idx) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => handleManualSlide(idx)}
+                aria-label={`Go to slide ${idx + 1}: ${slide.heading}`}
+                aria-current={idx === heroIdx ? 'true' : undefined}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  idx === heroIdx
+                    ? 'w-8 bg-[#FF6700]'
+                    : 'w-2.5 bg-white/60 hover:bg-white'
+                }`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleManualSlide(heroIdx + 1)}
+            aria-label="Next slide"
+            className="sm:hidden w-9 h-9 rounded-full bg-black/45 border border-white/30 text-white flex items-center justify-center"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
       </section>
 

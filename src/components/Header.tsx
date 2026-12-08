@@ -30,13 +30,13 @@ export const SocialIcons: React.FC<{ variant?: 'topbar' | 'footer' | 'dark' }> =
 }) => {
   const baseClass =
     variant === 'topbar'
-      ? 'w-7 h-7 flex items-center justify-center rounded text-white hover:bg-white/20 transition-colors'
+      ? 'w-7 h-7 flex items-center justify-center rounded text-white hover:text-[#4852ba] transition-colors'
       : variant === 'footer'
       ? 'w-9 h-9 flex items-center justify-center rounded border border-[#5e6d7e] text-white hover:bg-[#5e6d7e] transition-colors'
       : 'w-9 h-9 flex items-center justify-center rounded border border-slate-200 text-[#021343] hover:bg-[#FF6700] hover:text-white hover:border-[#FF6700] transition-colors';
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5 sm:gap-2">
       <a
         href={COMPANY_INFO.socials[0].href}
         target="_blank"
@@ -89,38 +89,46 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuote, onOpenSearch }) => 
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="w-full sticky top-0 z-40 bg-white shadow-sm">
-      {/* Top Orange Info Bar — hidden on small mobile to preserve viewport */}
-      <div className="hidden lg:block bg-[#FF6700] text-white text-[13px] leading-tight">
-        <div className="max-w-[1140px] mx-auto px-4 py-2 flex items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-            <a
-              href={`tel:${COMPANY_INFO.phone}`}
-              className="inline-flex items-center gap-2 hover:text-white/90 transition-colors whitespace-nowrap"
-            >
-              <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{COMPANY_INFO.phoneDisplay}</span>
-            </a>
-            <a
-              href={`mailto:${COMPANY_INFO.email}`}
-              className="inline-flex items-center gap-2 hover:text-white/90 transition-colors whitespace-nowrap"
-            >
-              <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{COMPANY_INFO.email}</span>
-            </a>
-            <span className="inline-flex items-center gap-2">
-              <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate max-w-[460px]">{COMPANY_INFO.address}</span>
-            </span>
+    <>
+      {/* Top Orange Information Bar — visible across all screen sizes matching original reference */}
+      <div className="w-full bg-[#FF6700] text-white text-[13px] md:text-[14px] leading-snug relative z-40">
+        <div className="max-w-[1322px] mx-auto px-4 py-2 flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4">
+          <ul className="flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-1.5 text-center md:text-left">
+            <li className="inline-flex items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5 text-white shrink-0" aria-hidden="true" />
+              <a
+                href={`tel:${COMPANY_INFO.phone}`}
+                className="hover:underline transition-colors whitespace-nowrap"
+              >
+                {COMPANY_INFO.phoneDisplay}
+              </a>
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <Mail className="w-3.5 h-3.5 text-white shrink-0" aria-hidden="true" />
+              <a
+                href={`mailto:${COMPANY_INFO.email}`}
+                className="hover:underline transition-colors whitespace-nowrap"
+              >
+                {COMPANY_INFO.email}
+              </a>
+            </li>
+            <li className="inline-flex items-start md:items-center gap-1.5 max-w-full">
+              <MapPin className="w-3.5 h-3.5 text-white shrink-0 mt-0.5 md:mt-0" aria-hidden="true" />
+              <span className="break-words">{COMPANY_INFO.address}</span>
+            </li>
+          </ul>
+
+          <div className="shrink-0">
+            <SocialIcons variant="topbar" />
           </div>
-          <SocialIcons variant="topbar" />
         </div>
       </div>
 
-      {/* Main White Navigation Bar */}
-      <div className="border-b border-[#e9e9e9] bg-white">
-        <div className="max-w-[1140px] mx-auto px-4 h-[72px] lg:h-[82px] flex items-center justify-between gap-6">
-          {/* Original Company Logo */}
+      {/* Main Navigation Header — sticky bar with original colors and layout */}
+      <header className="sticky top-0 z-40 w-full bg-white shadow-sm">
+        <div className="border-b border-[#e9e9e9] bg-white">
+          <div className="max-w-[1322px] mx-auto px-4 py-2.5 lg:py-0 lg:h-[78px] flex items-center justify-between gap-4">
+          {/* Left: Original Company Logo */}
           <Link
             to="/"
             className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6700] rounded"
@@ -128,131 +136,115 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuote, onOpenSearch }) => 
           >
             <img
               src="/eman-assets/logo.png"
-              alt="EMAN Engineering & Construction Company Ltd"
+              alt="EMAN ENGINEERING & CONSTRUCTION COMPANY LTD"
               referrerPolicy="no-referrer"
-              className="h-11 sm:h-12 lg:h-14 w-auto object-contain"
+              className="h-11 sm:h-12 lg:h-[62px] w-auto object-contain"
             />
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-7"
-          >
-            {NAV_ITEMS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                className={({ isActive }) =>
-                  `font-['Montserrat',sans-serif] text-[14px] font-semibold tracking-wide whitespace-nowrap shrink-0 py-2 border-b-2 transition-colors ${
-                    isActive
-                      ? 'text-[#FF6700] border-[#FF6700]'
-                      : 'text-[#021343] border-transparent hover:text-[#FF6700]'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
+          {/* Center: Primary Navigation Links + Search */}
+          <div className="hidden lg:flex items-center justify-center flex-1 gap-1">
+            <nav aria-label="Primary Navigation" className="flex items-center">
+              {NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  className={({ isActive }) =>
+                    `font-['Open_Sans',sans-serif] text-[15px] font-semibold uppercase tracking-wide whitespace-nowrap shrink-0 px-[15px] py-2 transition-colors ${
+                      isActive
+                        ? 'text-[#FF6700]'
+                        : 'text-[#54046A] hover:text-[#FF6700]'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
 
-          {/* Search & Request for Quote Actions */}
-          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={onOpenSearch}
               aria-label="Search website"
-              className="w-10 h-10 flex items-center justify-center rounded-full text-[#021343] hover:text-[#FF6700] hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6700]"
+              className="ml-4 w-[32px] h-[32px] flex items-center justify-center bg-[#54046A] hover:bg-[#FF6700] text-white transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6700]"
             >
-              <Search className="w-[18px] h-[18px]" />
+              <Search className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Right: Request for Quote + Mobile Controls */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="Search website"
+              className="lg:hidden w-10 h-10 flex items-center justify-center rounded-[2px] bg-[#54046A] hover:bg-[#FF6700] text-white transition-colors"
+            >
+              <Search className="w-4 h-4" />
             </button>
 
             <button
               type="button"
               onClick={() => onOpenQuote()}
-              className="hidden sm:inline-flex items-center gap-2 px-5 py-3 rounded-[2px] bg-[#FF6700] text-white font-['Montserrat',sans-serif] text-[13px] font-semibold uppercase tracking-wide eman-sweep-btn whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54046A]"
+              className="hidden sm:inline-flex items-center justify-center gap-2 px-6 py-3 rounded-[3px] bg-[#54046A] hover:bg-[#FF6700] text-white font-['Montserrat',sans-serif] text-[13px] font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6700]"
             >
               <span>Request for Quote</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
 
-            {/* Mobile Menu Toggle */}
+            {/* Mobile Hamburger Toggle */}
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
-              className="lg:hidden w-11 h-11 flex items-center justify-center rounded border border-slate-200 text-[#021343] hover:bg-slate-50 transition-colors"
+              className="lg:hidden w-11 h-11 flex items-center justify-center rounded-[3px] border border-[#FF6700] text-[#FF6700] hover:bg-[#FF6700] hover:text-white transition-colors"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
-      </div>
+        </div>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden bg-white border-b border-slate-200 shadow-lg max-h-[82vh] overflow-y-auto">
-          <div className="px-4 py-4 space-y-1">
-            {NAV_ITEMS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `block px-4 py-3 rounded font-['Montserrat',sans-serif] text-[15px] font-semibold transition-colors ${
-                    isActive
-                      ? 'bg-[#FF6700]/10 text-[#FF6700]'
-                      : 'text-[#021343] hover:bg-slate-50 hover:text-[#FF6700]'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-
-            <div className="pt-3 border-t border-slate-100 space-y-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenQuote();
-                }}
-                className="w-full py-3.5 px-5 rounded-[2px] bg-[#FF6700] text-white font-['Montserrat',sans-serif] text-sm font-semibold uppercase tracking-wide flex items-center justify-center gap-2 eman-sweep-btn"
-              >
-                <span>Request for Quote</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <div className="bg-slate-50 rounded p-3.5 text-xs text-slate-600 space-y-2">
-                <a
-                  href={`tel:${COMPANY_INFO.phone}`}
-                  className="flex items-center gap-2 text-[#021343] font-semibold"
+        {/* Mobile Navigation Drawer */}
+        {mobileOpen && (
+          <div className="lg:hidden bg-white border-b border-slate-200 shadow-lg max-h-[80vh] overflow-y-auto">
+            <div className="px-4 py-4 space-y-1">
+              {NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `block px-4 py-3 rounded font-['Montserrat',sans-serif] text-[15px] font-semibold uppercase transition-colors ${
+                      isActive
+                        ? 'bg-[#FF6700]/10 text-[#FF6700]'
+                        : 'text-[#54046A] hover:bg-slate-50 hover:text-[#FF6700]'
+                    }`
+                  }
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#FF6700]" />
-                  <span>{COMPANY_INFO.phoneDisplay}</span>
-                </a>
-                <a
-                  href={`mailto:${COMPANY_INFO.email}`}
-                  className="flex items-center gap-2 text-[#021343] font-semibold"
+                  {item.label}
+                </NavLink>
+              ))}
+
+              <div className="pt-3 border-t border-slate-100 space-y-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenQuote();
+                  }}
+                  className="w-full py-3.5 px-5 rounded-[3px] bg-[#54046A] hover:bg-[#FF6700] text-white font-['Montserrat',sans-serif] text-sm font-semibold uppercase tracking-wide flex items-center justify-center gap-2 transition-colors"
                 >
-                  <Mail className="w-3.5 h-3.5 text-[#FF6700]" />
-                  <span>{COMPANY_INFO.email}</span>
-                </a>
-                <div className="flex items-start gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-[#FF6700] shrink-0 mt-0.5" />
-                  <span>{COMPANY_INFO.address}</span>
-                </div>
-                <div className="pt-1">
-                  <SocialIcons variant="dark" />
-                </div>
+                  <span>Request for Quote</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
           </div>
-        </div>
-      )}
-    </header>
+        )}
+      </header>
+    </>
   );
 };
